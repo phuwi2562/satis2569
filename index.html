@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>ประเมินความพึงพอใจ | สถานีสุขภาพชุมชนตำบลคำใหญ่</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="phone" id="mobileApp" aria-label="แบบประเมินความพึงพอใจ">
+        <div class="statusbar"><span>9:41</span><span>●●● 5G 🔋</span></div>
+
+        <section class="screen active" data-screen="home">
+          <div class="hero">
+            <div class="brand-row">
+              <div class="seal">รพ.สต.</div>
+              <div class="home-mark">⌂</div>
+            </div>
+            <h1>ประเมินความพึงพอใจ<br />การใช้บริการ</h1>
+            <h2>สถานีสุขภาพชุมชน<br />และกระเป๋าสุขภาพตำบลคำใหญ่</h2>
+            <p>"เสียงของท่าน ช่วยพัฒนาบริการให้ดียิ่งขึ้น"</p>
+            <div class="community-illustration" aria-hidden="true">
+              <span>👩‍⚕️</span><span>👵</span><span>👴</span><span>👨‍⚕️</span>
+            </div>
+            <div class="service-toggle" role="group" aria-label="เลือกบริการ">
+              <button class="service-card active" type="button" data-service="สถานีสุขภาพชุมชน">⌂<span>สถานีสุขภาพชุมชน</span></button>
+              <button class="service-card" type="button" data-service="กระเป๋าสุขภาพ อสม.">▣<span>กระเป๋าสุขภาพ อสม.</span></button>
+            </div>
+          </div>
+          <button class="primary" type="button" data-next="profile">★ เริ่มทำแบบประเมิน ›</button>
+        </section>
+
+        <section class="screen" data-screen="profile">
+          <header class="topbar"><button type="button" data-back="home">‹</button><h2>ข้อมูลทั่วไป</h2></header>
+          <form class="content" id="profileForm">
+            <fieldset class="panel">
+              <legend>🚻 เพศ</legend>
+              <label><input type="radio" name="gender" value="ชาย" required /> ชาย</label>
+              <label><input type="radio" name="gender" value="หญิง" /> หญิง</label>
+              <label><input type="radio" name="gender" value="อื่นๆ" /> อื่นๆ</label>
+            </fieldset>
+            <fieldset class="panel">
+              <legend>🎂 อายุ</legend>
+              <label><input type="radio" name="age" value="ต่ำกว่า 35 ปี" required /> ต่ำกว่า 35 ปี</label>
+              <label><input type="radio" name="age" value="35 - 59 ปี" /> 35 - 59 ปี</label>
+              <label><input type="radio" name="age" value="60 ปีขึ้นไป" /> 60 ปีขึ้นไป</label>
+            </fieldset>
+            <fieldset class="panel">
+              <legend>🏠 หมู่บ้าน</legend>
+              <select name="village" required>
+                <option value="">เลือกหมู่บ้าน</option>
+                <option>หมู่ 1 บ้านหัวสนาม</option>
+                <option>หมู่ 2 บ้านคำเจริญ</option>
+                <option>หมู่ 3 บ้านชัยศรี</option>
+                <option>หมู่ 4 บ้านนาดี</option>
+                <option>หมู่ 5 บ้านห้วยยาง</option>
+                <option>หมู่ 6 บ้านห้วยม่วง</option>
+                <option>หมู่ 7 บ้านคำใหญ่</option>
+                <option>หมู่ 8 บ้านคำถาวร</option>
+                <option>หมู่ 9 บ้านโพธิ์ทอง</option>
+                <option>หมู่ 10 บ้านโคกป่ากุง</option>
+                <option>หมู่ 11 บ้านคำใหญ่</option>
+                <option>หมู่ 12 บ้านคำเจริญ</option>
+              </select>
+            </fieldset>
+            <fieldset class="panel">
+              <legend>👥 ผู้ใช้บริการ</legend>
+              <label><input type="radio" name="visitorType" value="เจ้าหน้าที่ รพ.สต." required /> เจ้าหน้าที่ รพ.สต.</label>
+              <label><input type="radio" name="visitorType" value="อสม." /> อสม.</label>
+              <label><input type="radio" name="visitorType" value="ผู้สูงอายุ" /> ผู้สูงอายุ</label>
+              <label><input type="radio" name="visitorType" value="ประชาชนทั่วไป" /> ประชาชนทั่วไป</label>
+            </fieldset>
+          </form>
+          <button class="primary bottom" type="button" data-next="satisfaction">ถัดไป ›</button>
+        </section>
+
+        <section class="screen" data-screen="satisfaction">
+          <header class="topbar"><button type="button" data-back="profile">‹</button><h2>ประเมินความพึงพอใจ</h2></header>
+          <div class="content">
+            <p class="hint">กรุณาให้คะแนนความพึงพอใจในแต่ละด้าน</p>
+            <div class="faces" aria-label="ระดับคะแนน">
+              <span>😞<small>1</small></span><span>🙂<small>2</small></span><span>😐<small>3</small></span><span>😊<small>4</small></span><span>😁<small>5</small></span>
+            </div>
+            <div id="ratingList"></div>
+          </div>
+          <button class="primary bottom" type="button" data-next="outcomes">ถัดไป ›</button>
+        </section>
+
+        <section class="screen" data-screen="outcomes">
+          <header class="topbar"><button type="button" data-back="satisfaction">‹</button><h2>ประเมินผลลัพธ์</h2></header>
+          <div class="content">
+            <fieldset class="panel">
+              <legend>💗 หลังรับบริการ ท่านรู้สึกว่า...</legend>
+              <p>ท่านรู้สึกต่อสุขภาพของตนเองหรือไม่</p>
+              <div class="grid-radio">
+                <label><input type="radio" name="healthFeeling" value="มากที่สุด" required /> มากที่สุด</label>
+                <label><input type="radio" name="healthFeeling" value="มาก" /> มาก</label>
+                <label><input type="radio" name="healthFeeling" value="ปานกลาง" /> ปานกลาง</label>
+                <label><input type="radio" name="healthFeeling" value="น้อย" /> น้อย</label>
+                <label><input type="radio" name="healthFeeling" value="น้อยที่สุด" /> น้อยที่สุด</label>
+              </div>
+            </fieldset>
+            <fieldset class="panel">
+              <legend>👤 ท่านสามารถดูแลสุขภาพตนเองได้ดีขึ้นหรือไม่</legend>
+              <div class="grid-radio">
+                <label><input type="radio" name="selfCare" value="มากที่สุด" required /> มากที่สุด</label>
+                <label><input type="radio" name="selfCare" value="มาก" /> มาก</label>
+                <label><input type="radio" name="selfCare" value="ปานกลาง" /> ปานกลาง</label>
+                <label><input type="radio" name="selfCare" value="น้อย" /> น้อย</label>
+                <label><input type="radio" name="selfCare" value="น้อยที่สุด" /> น้อยที่สุด</label>
+              </div>
+            </fieldset>
+            <fieldset class="panel">
+              <legend>👍 ท่านจะแนะนำให้คนอื่นมาใช้บริการหรือไม่</legend>
+              <div class="nps" id="npsList"></div>
+            </fieldset>
+          </div>
+          <button class="primary bottom" type="button" data-next="feedback">ถัดไป ›</button>
+        </section>
+
+        <section class="screen" data-screen="feedback">
+          <header class="topbar"><button type="button" data-back="outcomes">‹</button><h2>ข้อเสนอแนะ</h2></header>
+          <div class="content">
+            <label class="panel textarea-panel">💗 สิ่งที่ท่านประทับใจที่สุด
+              <textarea name="impressive" maxlength="300" placeholder="โปรดระบุ..."></textarea>
+              <small><span id="countImpressive">0</span>/300</small>
+            </label>
+            <label class="panel textarea-panel">💡 สิ่งที่อยากให้ปรับปรุง
+              <textarea name="improvement" maxlength="300" placeholder="โปรดระบุ..."></textarea>
+              <small><span id="countImprovement">0</span>/300</small>
+            </label>
+            <label class="panel textarea-panel">📷 แนบรูปภาพเพิ่มเติม (ถ้ามี)
+              <input type="file" name="photo" accept="image/*" />
+            </label>
+            <p class="submit-state" id="submitState"></p>
+          </div>
+          <button class="primary bottom" type="button" id="submitSurvey">✈ ส่งแบบประเมิน</button>
+        </section>
+
+        <section class="screen" data-screen="thanks">
+          <div class="thanks">
+            <div class="check">✓</div>
+            <h2>ขอบพระคุณ</h2>
+            <h3>ที่ร่วมประเมินความพึงพอใจ</h3>
+            <p>ความคิดเห็นของท่านจะช่วยให้สถานีสุขภาพชุมชนตำบลคำใหญ่ พัฒนาบริการให้ดียิ่งขึ้น</p>
+            <div class="community-illustration">👩‍⚕️ 👵 👴 👨‍⚕️</div>
+            <strong>สุขภาพดี เริ่มที่ชุมชน</strong>
+            <small>KUMYAI COMMUNITY HEALTH STATION</small>
+          </div>
+        </section>
+      </section>
+
+      <section class="dashboard" aria-label="แดชบอร์ดผู้บริหาร">
+        <aside>
+          <div class="dash-logo">✚ KUMYAI<br /><span>Community Health Station</span></div>
+          <nav>
+            <a class="active">⌂ ภาพรวม</a>
+            <a>☑ ผลประเมิน</a>
+            <a>▥ การวิเคราะห์</a>
+            <a>☷ ข้อเสนอแนะ</a>
+            <a>⚙ ตั้งค่า</a>
+          </nav>
+        </aside>
+        <div class="dash-main">
+          <header>
+            <h2>แดชบอร์ดผู้บริหาร <span>(ข้อมูลแบบ Real-time)</span></h2>
+            <div>
+              <select><option>1 พ.ค. 2567 - 31 พ.ค. 2567</option></select>
+              <button type="button" id="refreshDashboard">⟳</button>
+              <button type="button" id="exportCsv">ส่งออกข้อมูล ⇩</button>
+            </div>
+          </header>
+          <div class="metric-grid">
+            <article><span>⭐</span><p>คะแนนความพึงพอใจเฉลี่ย</p><strong id="avgScore">4.82 / 5</strong><small>จากความคิดเห็นทั้งหมด</small></article>
+            <article><span>🙂</span><p>ร้อยละผู้แนะนำบริการ (NPS)</p><strong id="npsScore">92.1%</strong><small>ผู้ให้คะแนน 9-10</small></article>
+            <article><span>👥</span><p>จำนวนผู้ตอบแบบประเมิน</p><strong id="totalResponses">0 คน</strong><small>บันทึกในเครื่องทดสอบ</small></article>
+            <article><span>🏆</span><p>หมู่บ้านที่พึงพอใจสูงสุด</p><strong id="topVillage">หมู่ 7 บ้านคำใหญ่</strong><small>คะแนนเฉลี่ยสูงสุด</small></article>
+          </div>
+          <div class="analysis-grid">
+            <article class="chart-card">
+              <h3>คะแนนเฉลี่ยแยกตามหมู่บ้าน (Top 5)</h3>
+              <div id="barChart" class="bar-chart"></div>
+            </article>
+            <article class="chart-card word-cloud">
+              <h3>ความคิดเห็นยอดนิยม</h3>
+              <span>อสม.เอาใจใส่</span><span>บริการรวดเร็ว</span><span>อธิบายเข้าใจง่าย</span><span>เจ้าหน้าที่สุภาพ</span><span>ให้คำแนะนำดี</span>
+            </article>
+            <article class="chart-card">
+              <h3>แยกตามบริการ</h3>
+              <div class="donut"><span id="donutTotal">0<br />ทั้งหมด</span></div>
+              <p class="legend"><b></b> สถานีสุขภาพชุมชน <b></b> กระเป๋าสุขภาพ อสม.</p>
+            </article>
+            <article class="chart-card">
+              <h3>ข้อเสนอแนะที่ต้องปรับปรุง (Top)</h3>
+              <ol id="improvementList"></ol>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+    <script src="app.js"></script>
+  </body>
+</html>
