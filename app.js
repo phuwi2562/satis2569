@@ -1,4 +1,6 @@
 const GOOGLE_SCRIPT_URL = ""; // ใส่ Web App URL จาก Google Apps Script หลัง deploy
+const ADMIN_USERNAME = "admin";
+const ADMIN_PASSWORD = "123456"; // เปลี่ยนรหัสผ่านก่อนใช้งานจริง
 
 const SHEET_ID = "1zxzBANeGSYnvmKdbrKaAu0yRMYZGyRx1Ii-H3Pks3Pg";
 const VILLAGES = [
@@ -39,9 +41,60 @@ const profileForm = document.querySelector("#profileForm");
 const ratingList = document.querySelector("#ratingList");
 const npsList = document.querySelector("#npsList");
 const submitState = document.querySelector("#submitState");
+const adminLoginPanel = document.querySelector("#adminLoginPanel");
+const adminDashboard = document.querySelector("#adminDashboard");
+const adminLoginForm = document.querySelector("#adminLoginForm");
+const adminLoginMessage = document.querySelector("#adminLoginMessage");
+const adminViewTitle = document.querySelector("#adminViewTitle");
+const adminViewTitles = {
+  overview: "แดชบอร์ดผู้บริหาร",
+  results: "ผลประเมิน",
+  analytics: "การวิเคราะห์",
+  feedback: "ข้อเสนอแนะ",
+  settings: "ตั้งค่า"
+};
 
 function showScreen(name) {
   screens.forEach((screen) => screen.classList.toggle("active", screen.dataset.screen === name));
+}
+
+function showAdminLogin() {
+  document.body.classList.remove("admin-mode");
+  adminDashboard.hidden = true;
+  adminLoginPanel.hidden = false;
+}
+
+function hideAdminLogin() {
+  adminLoginPanel.hidden = true;
+  adminLoginForm.reset();
+  adminLoginMessage.textContent = "";
+}
+
+function showDashboard() {
+  hideAdminLogin();
+  document.body.classList.add("admin-mode");
+  adminDashboard.hidden = false;
+  sessionStorage.setItem("kumyai-admin", "1");
+  updateDashboard();
+  showAdminView("overview");
+}
+
+function logoutAdmin() {
+  sessionStorage.removeItem("kumyai-admin");
+  document.body.classList.remove("admin-mode");
+  adminDashboard.hidden = true;
+  showScreen("home");
+}
+
+function showAdminView(viewName) {
+  document.querySelectorAll("[data-admin-view]").forEach((button) => {
+    button.classList.toggle("active", button.dataset.adminView === viewName);
+  });
+  document.querySelectorAll(".admin-view").forEach((view) => {
+    view.classList.toggle("active", view.dataset.view === viewName);
+  });
+  adminViewTitle.innerHTML = `${adminViewTitles[viewName] || "แดชบอร์ดผู้บริหาร"} <span>(ข้อมูลแบบ Real-time)</span>`;
+  updateDashboard();
 }
 
 function getChecked(name) {
@@ -194,6 +247,72 @@ function updateDashboard() {
     "เพิ่มการออกเยี่ยมบ้าน",
     "ปรับปรุงสถานที่และความสะอาด"
   ]).slice(0, 5).map((text) => `<li>${text}</li>`).join("");
+
+  document.querySelector("#analyticsVillageChart").innerHTML = villages.map((item) => `
+    <div class="bar"><span>${item.village}</span><span style="width:${Math.max(8, item.score * 20)}%"></span><span>${item.score.toFixed(2)}</span></div>
+  `).join("");
+  renderResultsTable(data);
+  renderServiceBreakdown(data);
+  renderNpsBreakdown(data);
+  renderFeedbackLists(data);
+}
+
+function renderResultsTable(data) {
+  document.querySelector("#resultsTable").innerHTML = data.slice().reverse().map((item) => `
+    <tr>
+      <td>${formatDate(item.timestamp)}</td>
+      <td>${item.service || "-"}</td>
+      <td>${item.village || "-"}</td>
+      <td>${item.visitorType || "-"}</td>
+      <td>${Number(item.averageScore || 0).toFixed(2)}</td>
+      <td>${item.nps ?? "-"}</td>
+    </tr>
+  `).join("");
+}
+
+function renderServiceBreakdown(data) {
+  const counts = data.reduce((acc, item) => {
+    const key = item.service || "ไม่ระบุ";
+    acc[key] = (acc[key] || 0) + 1;
+    return acc;
+  }, {});
+  document.querySelector("#serviceBreakdown").innerHTML = Object.entries(counts).map(([label, count]) => `
+    <div class="breakdown-row"><span>${label}</span><span style="width:${Math.max(8, (count / data.length) * 100)}%"></span><strong>${count}</strong></div>
+  `).join("");
+}
+
+function renderNpsBreakdown(data) {
+  const groups = {
+    "ผู้แนะนำบริการ (9-10)": data.filter((item) => Number(item.nps) >= 9).length,
+    "พอใจปานกลาง (7-8)": data.filter((item) => Number(item.nps) >= 7 && Number(item.nps) <= 8).length,
+    "ควรติดตาม (0-6)": data.filter((item) => Number(item.nps) <= 6).length
+  };
+  document.querySelector("#npsBreakdown").innerHTML = Object.entries(groups).map(([label, count]) => `
+    <div class="breakdown-row"><span>${label}</span><span style="width:${Math.max(8, (count / data.length) * 100)}%"></span><strong>${count}</strong></div>
+  `).join("");
+}
+
+function renderFeedbackLists(data) {
+  const impressive = data.map((item) => item.impressive).filter(Boolean);
+  const improvements = data.map((item) => item.improvement).filter(Boolean);
+  document.querySelector("#impressiveList").innerHTML = (impressive.length ? impressive : [
+    "เจ้าหน้าที่สุภาพและให้คำแนะนำดี",
+    "บริการรวดเร็ว",
+    "อสม.ดูแลใกล้ชิด"
+  ]).slice(0, 12).map((text) => `<li>${text}</li>`).join("");
+  document.querySelector("#improvementList").innerHTML = (improvements.length ? improvements : [
+    "เพิ่มอุปกรณ์ในกระเป๋าสุขภาพ",
+    "ลดระยะเวลารอรับบริการ",
+    "เพิ่มการออกเยี่ยมบ้าน",
+    "ปรับปรุงสถานที่และความสะอาด"
+  ]).slice(0, 12).map((text) => `<li>${text}</li>`).join("");
+}
+
+function formatDate(value) {
+  if (!value) return "-";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "-";
+  return date.toLocaleString("th-TH", { dateStyle: "short", timeStyle: "short" });
 }
 
 function exportCsv() {
@@ -239,7 +358,23 @@ document.querySelectorAll("textarea").forEach((textarea) => {
 document.querySelector("#submitSurvey").addEventListener("click", submitSurvey);
 document.querySelector("#refreshDashboard").addEventListener("click", updateDashboard);
 document.querySelector("#exportCsv").addEventListener("click", exportCsv);
+document.querySelector("#openAdminLogin").addEventListener("click", showAdminLogin);
+document.querySelector("#closeAdminLogin").addEventListener("click", hideAdminLogin);
+document.querySelector("#logoutAdmin").addEventListener("click", logoutAdmin);
+document.querySelectorAll("[data-admin-view]").forEach((button) => {
+  button.addEventListener("click", () => showAdminView(button.dataset.adminView));
+});
+adminLoginForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const formData = new FormData(adminLoginForm);
+  if (formData.get("username") === ADMIN_USERNAME && formData.get("password") === ADMIN_PASSWORD) {
+    showDashboard();
+    return;
+  }
+  adminLoginMessage.textContent = "ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง";
+});
 
 createRatingRows();
 createNps();
 updateDashboard();
+if (sessionStorage.getItem("kumyai-admin") === "1") showDashboard();

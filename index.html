@@ -29,6 +29,7 @@
             </div>
           </div>
           <button class="primary" type="button" data-next="profile">★ เริ่มทำแบบประเมิน ›</button>
+          <button class="admin-entry" type="button" id="openAdminLogin">เข้าสู่ระบบผู้บริหาร</button>
         </section>
 
         <section class="screen" data-screen="profile">
@@ -151,51 +152,124 @@
         </section>
       </section>
 
-      <section class="dashboard" aria-label="แดชบอร์ดผู้บริหาร">
+      <section class="admin-login" id="adminLoginPanel" hidden aria-label="เข้าสู่ระบบผู้บริหาร">
+        <form id="adminLoginForm">
+          <h2>เข้าสู่ระบบผู้บริหาร</h2>
+          <label>ชื่อผู้ใช้
+            <input type="text" name="username" autocomplete="username" required />
+          </label>
+          <label>รหัสผ่าน
+            <input type="password" name="password" autocomplete="current-password" required />
+          </label>
+          <p id="adminLoginMessage"></p>
+          <div>
+            <button type="button" class="secondary" id="closeAdminLogin">กลับหน้าแบบประเมิน</button>
+            <button type="submit" class="login-submit">เข้าสู่ระบบ</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="dashboard" id="adminDashboard" hidden aria-label="แดชบอร์ดผู้บริหาร">
         <aside>
           <div class="dash-logo">✚ KUMYAI<br /><span>Community Health Station</span></div>
           <nav>
-            <a class="active">⌂ ภาพรวม</a>
-            <a>☑ ผลประเมิน</a>
-            <a>▥ การวิเคราะห์</a>
-            <a>☷ ข้อเสนอแนะ</a>
-            <a>⚙ ตั้งค่า</a>
+            <button class="active" type="button" data-admin-view="overview">⌂ ภาพรวม</button>
+            <button type="button" data-admin-view="results">☑ ผลประเมิน</button>
+            <button type="button" data-admin-view="analytics">▥ การวิเคราะห์</button>
+            <button type="button" data-admin-view="feedback">☷ ข้อเสนอแนะ</button>
+            <button type="button" data-admin-view="settings">⚙ ตั้งค่า</button>
           </nav>
         </aside>
         <div class="dash-main">
           <header>
-            <h2>แดชบอร์ดผู้บริหาร <span>(ข้อมูลแบบ Real-time)</span></h2>
+            <h2 id="adminViewTitle">แดชบอร์ดผู้บริหาร <span>(ข้อมูลแบบ Real-time)</span></h2>
             <div>
-              <select><option>1 พ.ค. 2567 - 31 พ.ค. 2567</option></select>
+              <select aria-label="ช่วงวันที่"><option>ปีงบประมาณ 2569: 1 ต.ค. 2568 - 30 ก.ย. 2569</option></select>
               <button type="button" id="refreshDashboard">⟳</button>
+              <button type="button" id="logoutAdmin">ออกจากระบบ</button>
               <button type="button" id="exportCsv">ส่งออกข้อมูล ⇩</button>
             </div>
           </header>
-          <div class="metric-grid">
-            <article><span>⭐</span><p>คะแนนความพึงพอใจเฉลี่ย</p><strong id="avgScore">4.82 / 5</strong><small>จากความคิดเห็นทั้งหมด</small></article>
-            <article><span>🙂</span><p>ร้อยละผู้แนะนำบริการ (NPS)</p><strong id="npsScore">92.1%</strong><small>ผู้ให้คะแนน 9-10</small></article>
-            <article><span>👥</span><p>จำนวนผู้ตอบแบบประเมิน</p><strong id="totalResponses">0 คน</strong><small>บันทึกในเครื่องทดสอบ</small></article>
-            <article><span>🏆</span><p>หมู่บ้านที่พึงพอใจสูงสุด</p><strong id="topVillage">หมู่ 7 บ้านคำใหญ่</strong><small>คะแนนเฉลี่ยสูงสุด</small></article>
-          </div>
-          <div class="analysis-grid">
+          <section class="admin-view active" data-view="overview">
+            <div class="metric-grid">
+              <article><span>⭐</span><p>คะแนนความพึงพอใจเฉลี่ย</p><strong id="avgScore">4.82 / 5</strong><small>จากความคิดเห็นทั้งหมด</small></article>
+              <article><span>🙂</span><p>ร้อยละผู้แนะนำบริการ (NPS)</p><strong id="npsScore">92.1%</strong><small>ผู้ให้คะแนน 9-10</small></article>
+              <article><span>👥</span><p>จำนวนผู้ตอบแบบประเมิน</p><strong id="totalResponses">0 คน</strong><small>บันทึกในเครื่องทดสอบ</small></article>
+              <article><span>🏆</span><p>หมู่บ้านที่พึงพอใจสูงสุด</p><strong id="topVillage">หมู่ 7 บ้านคำใหญ่</strong><small>คะแนนเฉลี่ยสูงสุด</small></article>
+            </div>
+            <div class="analysis-grid">
+              <article class="chart-card">
+                <h3>คะแนนเฉลี่ยแยกตามหมู่บ้าน (Top 5)</h3>
+                <div id="barChart" class="bar-chart"></div>
+              </article>
+              <article class="chart-card word-cloud">
+                <h3>ความคิดเห็นยอดนิยม</h3>
+                <span>อสม.เอาใจใส่</span><span>บริการรวดเร็ว</span><span>อธิบายเข้าใจง่าย</span><span>เจ้าหน้าที่สุภาพ</span><span>ให้คำแนะนำดี</span>
+              </article>
+              <article class="chart-card">
+                <h3>แยกตามบริการ</h3>
+                <div class="donut"><span id="donutTotal">0<br />ทั้งหมด</span></div>
+                <p class="legend"><b></b> สถานีสุขภาพชุมชน <b></b> กระเป๋าสุขภาพ อสม.</p>
+              </article>
+            </div>
+          </section>
+
+          <section class="admin-view" data-view="results">
             <article class="chart-card">
-              <h3>คะแนนเฉลี่ยแยกตามหมู่บ้าน (Top 5)</h3>
-              <div id="barChart" class="bar-chart"></div>
+              <h3>ผลประเมินล่าสุด</h3>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>วันเวลา</th><th>บริการ</th><th>หมู่บ้าน</th><th>ผู้ใช้บริการ</th><th>คะแนน</th><th>NPS</th></tr></thead>
+                  <tbody id="resultsTable"></tbody>
+                </table>
+              </div>
             </article>
-            <article class="chart-card word-cloud">
-              <h3>ความคิดเห็นยอดนิยม</h3>
-              <span>อสม.เอาใจใส่</span><span>บริการรวดเร็ว</span><span>อธิบายเข้าใจง่าย</span><span>เจ้าหน้าที่สุภาพ</span><span>ให้คำแนะนำดี</span>
+          </section>
+
+          <section class="admin-view" data-view="analytics">
+            <div class="analysis-grid">
+              <article class="chart-card">
+                <h3>คะแนนเฉลี่ยแยกตามหมู่บ้าน</h3>
+                <div id="analyticsVillageChart" class="bar-chart"></div>
+              </article>
+              <article class="chart-card">
+                <h3>แยกตามบริการ</h3>
+                <div id="serviceBreakdown"></div>
+              </article>
+              <article class="chart-card">
+                <h3>สถานะการแนะนำบริการ</h3>
+                <div id="npsBreakdown"></div>
+              </article>
+            </div>
+          </section>
+
+          <section class="admin-view" data-view="feedback">
+            <div class="analysis-grid feedback-grid">
+              <article class="chart-card">
+                <h3>สิ่งที่ประทับใจ</h3>
+                <ol id="impressiveList"></ol>
+              </article>
+              <article class="chart-card">
+                <h3>ข้อเสนอแนะที่ต้องปรับปรุง</h3>
+                <ol id="improvementList"></ol>
+              </article>
+            </div>
+          </section>
+
+          <section class="admin-view" data-view="settings">
+            <article class="chart-card settings-card">
+              <h3>ตั้งค่าระบบ</h3>
+              <label>Google Apps Script Web App URL
+                <input type="text" value="ตั้งค่าในไฟล์ app.js: GOOGLE_SCRIPT_URL" readonly />
+              </label>
+              <label>บัญชีผู้บริหาร
+                <input type="text" value="ตั้งค่าในไฟล์ app.js: ADMIN_USERNAME / ADMIN_PASSWORD" readonly />
+              </label>
+              <label>Google Sheet ID
+                <input type="text" value="1zxzBANeGSYnvmKdbrKaAu0yRMYZGyRx1Ii-H3Pks3Pg" readonly />
+              </label>
             </article>
-            <article class="chart-card">
-              <h3>แยกตามบริการ</h3>
-              <div class="donut"><span id="donutTotal">0<br />ทั้งหมด</span></div>
-              <p class="legend"><b></b> สถานีสุขภาพชุมชน <b></b> กระเป๋าสุขภาพ อสม.</p>
-            </article>
-            <article class="chart-card">
-              <h3>ข้อเสนอแนะที่ต้องปรับปรุง (Top)</h3>
-              <ol id="improvementList"></ol>
-            </article>
-          </div>
+          </section>
         </div>
       </section>
     </main>
